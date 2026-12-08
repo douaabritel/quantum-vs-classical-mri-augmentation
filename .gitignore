@@ -1,0 +1,15 @@
+# secrets
+kaggle.json
+.kaggle/
+*.env
+# data and model weights
+archive/
+data/
+*.zip
+*.pth
+*.pt
+# python / colab
+__pycache__/
+.ipynb_checkpoints/
+*_results.json
+.DS_Store
