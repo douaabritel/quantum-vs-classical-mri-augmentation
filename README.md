@@ -6,6 +6,10 @@ Author: Douaa Britel. Supervisor: Dr. Lamiae Bouanane.
 ## What this project does
 It tests whether synthetic MRI images made with a hybrid quantum-classical generator can help a small CNN classify brain tumors (glioma, meningioma, pituitary, no tumor) when real training data is scarce. The quantum generator is compared with no augmentation and with a classical DCGAN.
 
+![Comparison figure for the MRI augmentation experiments](figures/final_four_condition_comparison__diversity_.png)
+
+At 200 real training images per class, quantum augmentation reached 80.69% test accuracy in one run. Across three seeds, none of the tested augmentation methods reliably improved on the tuned CNN baseline.
+
 ## Method in short
 - **Encoders:** PCA, Kernel PCA, convolutional autoencoder, VAE (8-dim latent, scaled to [0, pi]).
 - **Quantum generator:** 8-qubit variational circuit (Hadamard init, 3 layers of RY + CNOT chain, 24 parameters), COBYLA 150 steps, Qiskit 1.0.2 + Aer 0.14.2, 1024 shots.
@@ -40,11 +44,19 @@ It tests whether synthetic MRI images made with a hybrid quantum-classical gener
 | `figures/` | figure generation notebook and final comparison figure |
 | `docs/` | presentation |
 
-## How to run
-1. Open a notebook in Google Colab (T4 GPU recommended).
-2. Create a Kaggle API token at kaggle.com (Settings, API) and replace `YOUR_KAGGLE_USERNAME` and `YOUR_KAGGLE_TOKEN` in the first code cell. Never commit real credentials.
-3. For notebooks using Qiskit, install pinned versions (`pip install qiskit==1.0.2 qiskit-aer==0.14.2`) and restart the runtime before running.
-4. Run notebooks in numeric order. Later notebooks are self-contained but follow the same data split logic.
+## Reproduce the three-seed comparison
+
+Open either notebook in Google Colab with a GPU runtime. Both use 200 real training images per class and seeds 42, 123, and 2026.
+
+| Notebook | What it runs | Output |
+|---|---|---|
+| [CNN baseline](05_multiseed/05a_multiseed_baseline.ipynb) | Trains the CNN on real images only. | `05a_results.json` |
+| [Quantum ensemble](05_multiseed/05d_multiseed_vqc_ensemble.ipynb) | Generates synthetic training images with an autoencoder and an ensemble of variational quantum circuits, then trains the CNN. | `05d_results.json` |
+
+1. Download the [Brain Tumor MRI Dataset](https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset) from Kaggle in your browser and upload the ZIP to the Colab session as `/content/brain-tumor-mri-dataset.zip`. This keeps Kaggle credentials out of the notebooks.
+2. For the quantum notebook, run its dependency installation cell and restart the Colab session when prompted. Upload the ZIP after restarting if the session cleared it.
+3. Skip the notebook's Kaggle download cell. In a new code cell, extract the uploaded archive with `!unzip -q /content/brain-tumor-mri-dataset.zip -d /content/archive`. The notebooks expect `Training/` and `Testing/` directly under `/content/archive/`.
+4. Run the remaining cells. The final cell downloads a JSON file with per-seed results and the mean and standard deviation for accuracy, macro F1, glioma recall, and meningioma recall.
 
 ## Reproducibility notes
 - Notebooks `02b`, `03b`, `04b`, `04c` were run at both 200 and 400 images per class by editing a single setting. Check the `REAL_PER_CLASS` value in each.
